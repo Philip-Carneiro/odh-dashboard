@@ -15,6 +15,7 @@ jest.mock('@odh-dashboard/plugin-core/areas', () => ({
   useIsAreaAvailable: jest.fn(),
 }));
 
+//test
 const mockUseIsAreaAvailable = jest.mocked(useIsAreaAvailable);
 
 const mockFetchNamespaces = jest.fn<Promise<ProjectKind[]>, [AbortSignal?]>();
