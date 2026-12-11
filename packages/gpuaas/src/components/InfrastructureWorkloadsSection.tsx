@@ -1,9 +1,7 @@
 import * as React from 'react';
 import { ProjectsContext } from '@odh-dashboard/ui-core/context/ProjectsContext';
 import { useWorkingProject } from '@odh-dashboard/ui-core/context/WorkingProjectContext';
-import ProjectSelector from '@odh-dashboard/ui-core/components/projectSelector/ProjectSelector';
 import { useTrackEvent } from '@odh-dashboard/analytics/react';
-import { SupportedArea, useIsAreaAvailable } from '@odh-dashboard/plugin-core/areas';
 import { relativeTime } from '@odh-dashboard/internal/utilities/time';
 // eslint-disable-next-line @odh-dashboard/no-restricted-imports
 import useProjectNotebookStates from '@odh-dashboard/internal/pages/projects/notebook/useProjectNotebookStates';
@@ -39,19 +37,13 @@ import './InfrastructureWorkloadsSection.scss';
 const WORKLOADS_PAGE_DESCRIPTION = 'Monitor the metrics of your active resources.';
 
 type InfrastructureWorkloadsHeaderProps = {
-  preferredProject: React.ContextType<typeof ProjectsContext>['preferredProject'];
   refreshTime: string;
-  onProjectSelection: (projectName: string) => void;
   onRefresh: () => void;
-  showProjectSelector: boolean;
 };
 
 const InfrastructureWorkloadsHeader: React.FC<InfrastructureWorkloadsHeaderProps> = ({
-  preferredProject,
   refreshTime,
-  onProjectSelection,
   onRefresh,
-  showProjectSelector,
 }) => (
   <Stack hasGutter className="pf-v6-u-pb-md" data-testid="infrastructure-workloads-header-section">
     <StackItem>
@@ -92,15 +84,6 @@ const InfrastructureWorkloadsHeader: React.FC<InfrastructureWorkloadsHeaderProps
         {WORKLOADS_PAGE_DESCRIPTION}
       </Content>
     </StackItem>
-    {showProjectSelector && (
-      <StackItem>
-        <ProjectSelector
-          namespace={preferredProject?.metadata.name ?? ''}
-          onSelection={onProjectSelection}
-          showTitle
-        />
-      </StackItem>
-    )}
   </Stack>
 );
 
@@ -307,19 +290,10 @@ const InfrastructureWorkloadsSection: React.FC<InfrastructureWorkloadsSectionPro
   canAccessAdminMetrics,
 }) => {
   const trackEvent = useTrackEvent();
-  const isUnifiedProjectSelectorEnabled = useIsAreaAvailable(
-    SupportedArea.UNIFIED_PROJECT_SELECTOR,
-  ).status;
-  const {
-    projects,
-    preferredProject,
-    updatePreferredProject,
-    loaded: projectsLoaded,
-  } = React.useContext(ProjectsContext);
+  const { projects } = React.useContext(ProjectsContext);
   const { activeProject } = useWorkingProject();
-  const selectedProject = isUnifiedProjectSelectorEnabled
-    ? projects.find((project) => project.metadata.name === activeProject?.name) ?? null
-    : preferredProject;
+  const selectedProject =
+    projects.find((project) => project.metadata.name === activeProject?.name) ?? null;
   const notebooks = useProjectNotebookStates(selectedProject?.metadata.name);
   const { refresh: refreshNotebooks } = notebooks;
   const {
@@ -335,23 +309,6 @@ const InfrastructureWorkloadsSection: React.FC<InfrastructureWorkloadsSectionPro
   const [lastRefreshed, setLastRefreshed] = React.useState(() => new Date());
   const [currentTime, setCurrentTime] = React.useState(() => Date.now());
   const [refreshTrigger, setRefreshTrigger] = React.useState(0);
-
-  React.useEffect(() => {
-    if (
-      !isUnifiedProjectSelectorEnabled &&
-      projectsLoaded &&
-      !selectedProject &&
-      projects.length > 0
-    ) {
-      updatePreferredProject(projects[0]);
-    }
-  }, [
-    isUnifiedProjectSelectorEnabled,
-    selectedProject,
-    projects,
-    projectsLoaded,
-    updatePreferredProject,
-  ]);
 
   React.useEffect(() => {
     const interval = window.setInterval(() => setCurrentTime(Date.now()), 20_000);
@@ -387,29 +344,13 @@ const InfrastructureWorkloadsSection: React.FC<InfrastructureWorkloadsSectionPro
     });
   }, [lastRefreshed, refreshNotebooks, trackEvent]);
 
-  const handleProjectSelection = React.useCallback(
-    (projectName: string) => {
-      trackEvent(GPUAAS_EVENTS.WORKLOADS_TAB_PROJECT_FILTER_SELECTED, { projectName });
-      updatePreferredProject(
-        projects.find((project) => project.metadata.name === projectName) ?? null,
-      );
-    },
-    [projects, updatePreferredProject, trackEvent],
-  );
-
   const refreshTime = relativeTime(currentTime, lastRefreshed.getTime());
   const admissionsAvailable =
     kueueAvailable && selectedProject !== null && isKueueManagedDataScienceProject(selectedProject);
 
   return (
     <Stack hasGutter>
-      <InfrastructureWorkloadsHeader
-        preferredProject={selectedProject}
-        refreshTime={refreshTime}
-        onProjectSelection={handleProjectSelection}
-        onRefresh={handleRefresh}
-        showProjectSelector={!isUnifiedProjectSelectorEnabled}
-      />
+      <InfrastructureWorkloadsHeader refreshTime={refreshTime} onRefresh={handleRefresh} />
       <div data-testid="infrastructure-workloads">
         <Stack>
           <StackItem>

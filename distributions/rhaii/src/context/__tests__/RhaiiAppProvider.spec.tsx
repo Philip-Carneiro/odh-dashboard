@@ -6,7 +6,6 @@ import { PluginStore } from '@odh-dashboard/plugin-core';
 import { useWatchConnectionTypes } from '@odh-dashboard/plugin-core/host-api';
 import { useTrackEvent, useTrackPageEvent } from '@odh-dashboard/analytics/react';
 import { HardwareProfilesContext } from '@odh-dashboard/ui-core/context/HardwareProfilesContext';
-import { SupportedArea, useIsAreaAvailable } from '@odh-dashboard/plugin-core/areas';
 import type { HardwareProfileKind } from '@odh-dashboard/k8s-core';
 import RhaiiAppProviderComponent from '../RhaiiAppProvider';
 
@@ -77,28 +76,6 @@ afterEach(() => {
   }
   jest.restoreAllMocks();
   delete (globalThis as { fetch?: typeof fetch }).fetch;
-});
-
-describe('RhaiiAppProvider unified selector gate', () => {
-  it.each([
-    [undefined, false],
-    [false, false],
-    [true, true],
-  ])('should expose %s through the area contract', (flag, expected) => {
-    if (flag !== undefined) {
-      pluginStore.setFeatureFlags({ 'unified-project-selector': flag });
-    }
-    const Status: React.FC = () => {
-      const { status } = useIsAreaAvailable(SupportedArea.UNIFIED_PROJECT_SELECTOR);
-      return <span data-testid="ups-status">{String(status)}</span>;
-    };
-    render(
-      <RhaiiAppProvider>
-        <Status />
-      </RhaiiAppProvider>,
-    );
-    expect(screen.getByTestId('ups-status').textContent).toBe(String(expected));
-  });
 });
 
 describe('RhaiiAppProvider Tilt fixture composition', () => {

@@ -1,5 +1,4 @@
 import * as React from 'react';
-import { useFeatureFlag } from '@openshift/dynamic-plugin-sdk';
 import {
   IntegrationsContext,
   type IntegrationsStatusContextType,
@@ -35,25 +34,20 @@ const availableAreaStatus: IsAreaAvailableStatus = {
   requiredComponents: null,
 };
 
-const getAreasStatus = (unifiedProjectSelectorEnabled: boolean) => ({
+const areasStatus = {
   [SupportedArea.MODEL_SERVING]: availableAreaStatus,
   [SupportedArea.K_SERVE]: availableAreaStatus,
   [SupportedArea.LLMD_SERVING]: availableAreaStatus,
-  [SupportedArea.UNIFIED_PROJECT_SELECTOR]: {
-    ...availableAreaStatus,
-    status: unifiedProjectSelectorEnabled,
-  },
-});
+};
 
 const RhaiiAppProvider: React.FC<RhaiiAppProviderProps> = ({ children }) => {
-  const [unifiedProjectSelectorEnabled] = useFeatureFlag('unified-project-selector');
   const areaContextValue = React.useMemo(
     () => ({
       dscStatus: null,
       dsciStatus: null,
-      areasStatus: getAreasStatus(unifiedProjectSelectorEnabled === true),
+      areasStatus,
     }),
-    [unifiedProjectSelectorEnabled],
+    [],
   );
   const appContent =
     process.env.RHAII_TILT_FIXTURES === 'true' ? (

@@ -169,20 +169,20 @@ describe('useDevFeatureFlags', () => {
     });
   });
 
-  it('should recognize and override Unified Project Selector without changing configured flags', () => {
-    const { setSessionFn } = mockSession({ unifiedProjectSelector: true });
+  it('should recognize and override a dev-only flag without changing configured flags', () => {
+    const { setSessionFn } = mockSession({ guidedTour: true });
     const dashboardConfig = {
       spec: { dashboardConfig: { disableAppLauncher: true } },
     } as DashboardConfigKind;
     const renderResult = renderHook(() => useDevFeatureFlags(dashboardConfig), renderOptions());
 
-    expect(renderResult.result.current.devFeatureFlags).toEqual({ unifiedProjectSelector: true });
+    expect(renderResult.result.current.devFeatureFlags).toEqual({ guidedTour: true });
     expect(renderResult.result.current.dashboardConfig?.spec.dashboardConfig).toEqual(
       dashboardConfig.spec.dashboardConfig,
     );
 
-    act(() => renderResult.result.current.setDevFeatureFlag('unifiedProjectSelector', false));
-    expect(setSessionFn).toHaveBeenLastCalledWith({ unifiedProjectSelector: false });
+    act(() => renderResult.result.current.setDevFeatureFlag('guidedTour', false));
+    expect(setSessionFn).toHaveBeenLastCalledWith({ guidedTour: false });
   });
 
   it('should load flags from query string', () => {

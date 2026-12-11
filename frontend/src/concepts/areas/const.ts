@@ -372,10 +372,6 @@ export const SupportedAreasStateMap: SupportedAreasState = {
     // useIsGuidedTourAvailable additionally hides the tour on ODH regardless of this flag.
     devFlags: ['guidedTour'],
   },
-  [SupportedArea.UNIFIED_PROJECT_SELECTOR]: {
-    // Dev-only gate — not in OdhDashboardConfig CRD. Off by default.
-    devFlags: ['unifiedProjectSelector'],
-  },
   [SupportedArea.PLUGIN_DATA_CONNECT_HUB]: {
     featureFlags: ['dataConnectHub'],
   },

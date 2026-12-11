@@ -77,8 +77,8 @@ describe('Pipeline run forms with the unified project selector', () => {
   });
 
   it('keeps the create run page on the same project when the change is cancelled', () => {
-    pipelineRunsGlobal.visit(projectName, 'active', ['unifiedProjectSelector=true']);
-    // The gate swaps the legacy selector for the masthead one.
+    pipelineRunsGlobal.visit(projectName, 'active');
+    // The masthead owns project selection; the page keeps no selector of its own.
     pipelineRunsGlobal.findWorkingProjectSelector().should('be.visible');
     pipelineRunsGlobal.findProjectSelect().should('not.exist');
 
@@ -99,7 +99,7 @@ describe('Pipeline run forms with the unified project selector', () => {
   });
 
   it('discards the create run page and moves to the new project when the change continues', () => {
-    pipelineRunsGlobal.visit(projectName, 'active', ['unifiedProjectSelector=true']);
+    pipelineRunsGlobal.visit(projectName, 'active');
 
     pipelineRunsGlobal.findCreateRunButton().click();
     createRunPage.find();
@@ -119,7 +119,7 @@ describe('Pipeline run forms with the unified project selector', () => {
   });
 
   it('keeps the schedule form when the change is cancelled', () => {
-    pipelineRunsGlobal.visit(projectName, 'scheduled', ['unifiedProjectSelector=true']);
+    pipelineRunsGlobal.visit(projectName, 'scheduled');
 
     pipelineRunsGlobal.findScheduleRunButton().click();
     createSchedulePage.find();
@@ -138,7 +138,7 @@ describe('Pipeline run forms with the unified project selector', () => {
   });
 
   it('discards the schedule form and moves to the new project when the change continues', () => {
-    pipelineRunsGlobal.visit(projectName, 'scheduled', ['unifiedProjectSelector=true']);
+    pipelineRunsGlobal.visit(projectName, 'scheduled');
 
     pipelineRunsGlobal.findScheduleRunButton().click();
     createSchedulePage.find();
