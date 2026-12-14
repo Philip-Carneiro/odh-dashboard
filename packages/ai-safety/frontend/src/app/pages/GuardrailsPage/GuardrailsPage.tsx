@@ -1,7 +1,8 @@
 import React from 'react';
 import { Tab, Tabs, TabTitleText } from '@patternfly/react-core';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useNamespaceSelector } from 'mod-arch-core';
+import { DeploymentMode, useModularArchContext } from 'mod-arch-core';
+import { useGuardrailsNamespace } from '~/app/hooks/useGuardrailsNamespace';
 import ApplicationsPage from '~/app/components/ApplicationsPage';
 import {
   useGuardrailConfigurations,
@@ -57,16 +58,15 @@ const GuardrailsPage: React.FC = () => {
   const [deleteConfiguration, setDeleteConfiguration] =
     React.useState<GuardrailConfiguration | null>(null);
 
-  // The selected namespace is persisted (last used) and restored on load,
-  // falling back to the first accessible namespace — the same pattern the
-  // EvalHub module uses.
+  const { config } = useModularArchContext();
+  const isHostProjectSelectorEnabled = config.deploymentMode === DeploymentMode.Federated;
   const {
     namespaces,
     namespacesLoaded,
     namespacesLoadError,
     preferredNamespace,
     updatePreferredNamespace,
-  } = useNamespaceSelector({ storeLastNamespace: true });
+  } = useGuardrailsNamespace();
   // A ?namespace= query param deep-links the project (the detail pages'
   // return flow carries it); the selector's choice replaces it.
   const urlNamespace = searchParams.get('namespace') ?? '';
@@ -160,7 +160,7 @@ const GuardrailsPage: React.FC = () => {
         title="Guardrails"
         description="Browse guardrail configuration templates and monitor NeMo Guardrails servers."
         headerAction={
-          namespacesLoadError ? null : (
+          isHostProjectSelectorEnabled || namespacesLoadError ? null : (
             <NamespaceSelector
               namespaces={namespaces}
               namespace={namespace}
@@ -198,7 +198,11 @@ const GuardrailsPage: React.FC = () => {
                   // the detail page resolves the target from the preferred
                   // namespace, so persist the resolved project before
                   // navigating.
-                  if (urlNamespace && urlNamespace !== preferredNamespace?.name) {
+                  if (
+                    !isHostProjectSelectorEnabled &&
+                    urlNamespace &&
+                    urlNamespace !== preferredNamespace?.name
+                  ) {
                     const match = namespaces.find((ns) => ns.name === urlNamespace);
                     updatePreferredNamespace(match ?? { name: urlNamespace });
                   }

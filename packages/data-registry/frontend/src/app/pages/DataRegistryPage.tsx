@@ -151,6 +151,10 @@ const DataRegistryPage: React.FC = () => {
   const access = useDataRegistryAccess(selectedProject);
 
   const handleRefresh = React.useCallback(async () => {
+    await Promise.allSettled([assetsRefresh(), connectionsRefresh(), labelsRefresh()]);
+  }, [assetsRefresh, connectionsRefresh, labelsRefresh]);
+
+  const handleRetry = React.useCallback(async () => {
     await Promise.allSettled([
       assetsRefresh(),
       collectionsRefresh(),
@@ -337,7 +341,7 @@ const DataRegistryPage: React.FC = () => {
               setReturnToRegisterData(false);
               setIsRegisterModalOpen(true);
             }}
-            onRetry={handleRefresh}
+            onRetry={handleRetry}
             access={access}
             hasWriteAccess={hasDataRegistryWriteAccess(assetsError, collectionsError)}
           />

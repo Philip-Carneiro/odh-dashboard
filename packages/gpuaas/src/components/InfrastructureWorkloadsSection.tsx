@@ -36,56 +36,82 @@ import './InfrastructureWorkloadsSection.scss';
 
 const WORKLOADS_PAGE_DESCRIPTION = 'Monitor the metrics of your active resources.';
 
+type InfrastructureWorkloadsRefreshProps = {
+  refreshTime: string;
+  onRefresh: () => void;
+};
+
+const InfrastructureWorkloadsRefresh: React.FC<InfrastructureWorkloadsRefreshProps> = ({
+  refreshTime,
+  onRefresh,
+}) => (
+  <Flex
+    alignItems={{ default: 'alignItemsCenter' }}
+    spaceItems={{ default: 'spaceItemsSm' }}
+    data-testid="infrastructure-workloads-refresh"
+  >
+    <FlexItem>
+      <Tooltip content="Refresh">
+        <Button variant="plain" aria-label="Refresh" onClick={onRefresh}>
+          <SyncAltIcon />
+        </Button>
+      </Tooltip>
+    </FlexItem>
+    <FlexItem>
+      <Content component="small" className="pf-v6-u-color-subtle">
+        Updated {refreshTime === 'Just now' ? 'just now' : refreshTime}
+      </Content>
+    </FlexItem>
+  </Flex>
+);
+
 type InfrastructureWorkloadsHeaderProps = {
   refreshTime: string;
   onRefresh: () => void;
+  showHeading: boolean;
 };
 
 const InfrastructureWorkloadsHeader: React.FC<InfrastructureWorkloadsHeaderProps> = ({
   refreshTime,
   onRefresh,
-}) => (
-  <Stack hasGutter className="pf-v6-u-pb-md" data-testid="infrastructure-workloads-header-section">
-    <StackItem>
-      <Flex
-        alignItems={{ default: 'alignItemsCenter' }}
-        justifyContent={{ default: 'justifyContentSpaceBetween' }}
-        flexWrap={{ default: 'wrap' }}
-        gap={{ default: 'gapMd' }}
-        data-testid="infrastructure-workloads-header"
-      >
-        <FlexItem>
-          <Title headingLevel="h2" data-testid="infrastructure-workloads-title">
-            Workloads
-          </Title>
-        </FlexItem>
-        <FlexItem>
-          <Flex
-            alignItems={{ default: 'alignItemsCenter' }}
-            spaceItems={{ default: 'spaceItemsSm' }}
-            data-testid="infrastructure-workloads-refresh"
-          >
-            <FlexItem>
-              <Tooltip content="Refresh">
-                <Button variant="plain" aria-label="Refresh" onClick={onRefresh}>
-                  <SyncAltIcon />
-                </Button>
-              </Tooltip>
-            </FlexItem>
-            <FlexItem>
-              <Content component="small" className="pf-v6-u-color-subtle">
-                Updated {refreshTime === 'Just now' ? 'just now' : refreshTime}
-              </Content>
-            </FlexItem>
-          </Flex>
-        </FlexItem>
-      </Flex>
-      <Content component="p" data-testid="infrastructure-workloads-description">
-        {WORKLOADS_PAGE_DESCRIPTION}
-      </Content>
-    </StackItem>
-  </Stack>
-);
+  showHeading,
+}) => {
+  const refreshControl = (
+    <InfrastructureWorkloadsRefresh refreshTime={refreshTime} onRefresh={onRefresh} />
+  );
+
+  if (!showHeading) {
+    return null;
+  }
+
+  return (
+    <Stack
+      hasGutter
+      className="pf-v6-u-pb-md"
+      data-testid="infrastructure-workloads-header-section"
+    >
+      <StackItem>
+        <Flex
+          alignItems={{ default: 'alignItemsCenter' }}
+          justifyContent={{ default: 'justifyContentSpaceBetween' }}
+          flexWrap={{ default: 'wrap' }}
+          gap={{ default: 'gapMd' }}
+          data-testid="infrastructure-workloads-header"
+        >
+          <FlexItem>
+            <Title headingLevel="h2" data-testid="infrastructure-workloads-title">
+              Workloads
+            </Title>
+          </FlexItem>
+          <FlexItem>{refreshControl}</FlexItem>
+        </Flex>
+        <Content component="p" data-testid="infrastructure-workloads-description">
+          {WORKLOADS_PAGE_DESCRIPTION}
+        </Content>
+      </StackItem>
+    </Stack>
+  );
+};
 
 const InfrastructureWorkloadsEmptyState: React.FC = () => (
   <Bullseye data-testid="infrastructure-workloads-empty">
@@ -280,14 +306,23 @@ const InfrastructureWorkloadsContent: React.FC<InfrastructureWorkloadsContentPro
   );
 };
 
+export type InfrastructureWorkloadsRefreshState = {
+  onRefresh: () => void;
+  lastRefreshed: Date;
+};
+
 type InfrastructureWorkloadsSectionProps = {
   kueueAvailable: boolean;
   canAccessAdminMetrics: boolean;
+  showHeading?: boolean;
+  onRefreshStateChange?: (state: InfrastructureWorkloadsRefreshState) => void;
 };
 
 const InfrastructureWorkloadsSection: React.FC<InfrastructureWorkloadsSectionProps> = ({
   kueueAvailable,
   canAccessAdminMetrics,
+  showHeading = true,
+  onRefreshStateChange,
 }) => {
   const trackEvent = useTrackEvent();
   const { projects } = React.useContext(ProjectsContext);
@@ -344,13 +379,21 @@ const InfrastructureWorkloadsSection: React.FC<InfrastructureWorkloadsSectionPro
     });
   }, [lastRefreshed, refreshNotebooks, trackEvent]);
 
+  React.useEffect(() => {
+    onRefreshStateChange?.({ onRefresh: handleRefresh, lastRefreshed });
+  }, [onRefreshStateChange, handleRefresh, lastRefreshed]);
+
   const refreshTime = relativeTime(currentTime, lastRefreshed.getTime());
   const admissionsAvailable =
     kueueAvailable && selectedProject !== null && isKueueManagedDataScienceProject(selectedProject);
 
   return (
     <Stack hasGutter>
-      <InfrastructureWorkloadsHeader refreshTime={refreshTime} onRefresh={handleRefresh} />
+      <InfrastructureWorkloadsHeader
+        refreshTime={refreshTime}
+        onRefresh={handleRefresh}
+        showHeading={showHeading}
+      />
       <div data-testid="infrastructure-workloads">
         <Stack>
           <StackItem>
